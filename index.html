@@ -1,11 +1,57 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173b63"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css"><title>安全教育訓練平台 V2.0</title></head>
-<body><header><div class="brand">🛡️ <span>安全教育訓練平台 <small>V2.0</small></span></div><button id="logout" class="outline" hidden>登出</button></header>
-<main><section id="login" class="login-wrap"><div class="hero"><small>SAFETY LEARNING PORTAL</small><h1>讓安全知識<br>成為每天的習慣</h1><p>多廠商管理・分層權限・教育訓練紀錄</p></div><form id="loginForm" class="panel login-card"><h2>帳號登入</h2><label>公司 Email<input id="email" type="email" required autocomplete="username" placeholder="name@company.com"></label><label>密碼<input id="password" type="password" required autocomplete="current-password"></label><button class="primary">登入平台</button><p id="loginMessage" class="hint">請使用已由管理員建立並核准的帳號登入。</p></form></section>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b63"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css"><title>安全教育訓練平台 V2.0</title>
+</head>
+<body>
+<header><div class="brand">🛡️ <span>安全教育訓練平台 <small>V2.0</small></span></div><button id="logout" class="outline" hidden>登出</button></header>
+<main>
+<section id="login" class="login-wrap">
+ <div class="hero"><small>SAFETY LEARNING PORTAL</small><h1>讓安全知識<br>成為每天的習慣</h1><p>多廠商管理・分層權限・教育訓練紀錄</p></div>
+ <div class="panel login-card">
+  <form id="loginForm"><h2>帳號登入</h2><label>公司 Email<input id="email" type="email" required autocomplete="username"></label><label>密碼<input id="password" type="password" required autocomplete="current-password"></label><button class="primary">登入平台</button><p id="loginMessage" class="hint">請使用已核准的帳號登入。</p></form>
+  <details><summary>外部廠商首次申請</summary>
+   <form id="vendorApplyForm" class="stack">
+    <label>公司正式名稱<input id="applyCompany" required maxlength="150"></label>
+    <label>統一編號<input id="applyTaxId" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label>
+    <label>公司地址<input id="applyAddress" required maxlength="250"></label>
+    <label>公司電話<input id="applyPhone" required maxlength="40"></label>
+    <label>申請管理員姓名<input id="applyAdminName" required maxlength="80"></label>
+    <label>管理員公司 Email<input id="applyAdminEmail" type="email" required maxlength="254"></label>
+    <label>聯絡電話<input id="applyAdminPhone" required maxlength="40"></label>
+    
+    <p class="hint">申請送出後須由平台最高管理員審核。請使用公司 Email，並妥善保管密碼。</p>
+    <button class="primary">送出廠商申請</button><p id="applyMessage" class="hint"></p>
+   </form>
+  </details>
+ </div>
+</section>
 <section id="waiting" class="panel narrow" hidden><h1 id="waitingTitle">帳號尚未啟用</h1><p id="waitingText">目前帳號狀態尚未核准，請聯絡平台管理員。</p></section>
-<section id="dashboard" hidden><div class="welcome"><div><small id="roleLabel">平台工作區</small><h1 id="welcomeTitle">管理總覽</h1><p id="identity" class="muted"></p></div><div class="avatar">安</div></div><div id="notice" class="notice" hidden></div>
-<div id="adminPanel" hidden><div class="stats"><div class="panel"><small>廠商數</small><strong id="companyCount">—</strong></div><div class="panel"><small>會員數</small><strong id="memberCount">—</strong></div><div class="panel"><small>待審申請</small><strong id="applicationCount">—</strong></div></div><h2>廠商清單</h2><div class="panel tablewrap"><table><thead><tr><th>公司名稱</th><th>統編</th><th>狀態</th><th>建立日期</th></tr></thead><tbody id="companiesRows"></tbody></table></div><h2>廠商申請</h2><div class="panel tablewrap"><table><thead><tr><th>公司</th><th>申請管理員</th><th>Email</th><th>狀態</th></tr></thead><tbody id="applicationsRows"></tbody></table><p class="hint">正式審核及核准操作將由安全 Edge Function 提供；目前此頁先確認資料可讀取與權限隔離。</p></div><h2>會員清單</h2><div class="panel tablewrap"><table><thead><tr><th>姓名</th><th>Email</th><th>公司</th><th>角色</th><th>狀態</th></tr></thead><tbody id="adminMembersRows"></tbody></table></div><h2>訓練紀錄</h2><div class="panel tablewrap"><table><thead><tr><th>使用者</th><th>課程</th><th>分數</th><th>結果</th><th>測驗日期</th><th>下次訓練</th></tr></thead><tbody id="adminTrainingRows"></tbody></table></div></div>
-<div id="vendorPanel" hidden><div class="stats"><div class="panel"><small>公司員工</small><strong id="vendorMemberCount">—</strong></div><div class="panel"><small>訓練完成紀錄</small><strong id="vendorTrainingCount">—</strong></div><div class="panel"><small>待完成訓練</small><strong id="vendorTodoCount">—</strong></div></div><h2>公司員工</h2><div class="panel tablewrap"><table><thead><tr><th>姓名</th><th>Email</th><th>員工編號</th><th>狀態</th></tr></thead><tbody id="vendorMembersRows"></tbody></table></div><h2>公司訓練紀錄</h2><div class="panel tablewrap"><table><thead><tr><th>使用者</th><th>課程</th><th>分數</th><th>結果</th><th>測驗日期</th><th>下次訓練</th></tr></thead><tbody id="vendorTrainingRows"></tbody></table></div><p class="hint">員工邀請、帳號新增及 CSV 匯出將在後續安全 API 階段啟用。</p></div>
-<div id="employeePanel" hidden><div class="course panel"><div class="course-icon">🦺</div><div><small>一般安全教育</small><h2>職場安全衛生基礎</h2><p class="muted">五個單元，建立危害辨識、防護具使用及異常通報觀念。</p></div></div><div class="panel"><h2>課程單元</h2><ol class="units"><li>安全從辨識危害開始</li><li>常見工作場所危害</li><li>個人防護具的使用</li><li>作業前確認與安全溝通</li><li>異常事件與通報</li></ol><p class="hint">目前 V2.0 前端正在進行資料庫整合。測驗提交功能會在伺服器端計分與防止重考機制完成後開放，避免用戶端自行竄改成績。</p></div><div class="panel"><h2>我的訓練紀錄</h2><p id="myTraining">尚無訓練紀錄</p></div></div>
-</section></main><footer>安全教育訓練平台 V2.0 · 測試建置版</footer><div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js"></script></body></html>
+<section id="dashboard" hidden>
+ <div class="welcome"><div><small id="roleLabel">平台工作區</small><h1 id="welcomeTitle">管理總覽</h1><p id="identity" class="muted"></p></div><div class="avatar">安</div></div>
+ <div id="notice" class="notice" hidden></div>
+ <div id="adminPanel" hidden>
+  <div class="stats"><div class="panel"><small>廠商數</small><strong id="companyCount">—</strong></div><div class="panel"><small>會員數</small><strong id="memberCount">—</strong></div><div class="panel"><small>待審申請</small><strong id="applicationCount">—</strong></div></div>
+  <h2>廠商清單</h2><div class="panel tablewrap"><table><thead><tr><th>公司名稱</th><th>統編</th><th>狀態</th><th>建立日期</th></tr></thead><tbody id="companiesRows"></tbody></table></div>
+  <h2>廠商申請審核</h2><div class="panel tablewrap"><table><thead><tr><th>公司</th><th>申請管理員</th><th>Email</th><th>狀態</th><th>審核</th></tr></thead><tbody id="applicationsRows"></tbody></table></div>
+  <h2>會員清單</h2><div class="panel tablewrap"><table><thead><tr><th>姓名</th><th>Email</th><th>公司</th><th>角色</th><th>狀態</th></tr></thead><tbody id="adminMembersRows"></tbody></table></div>
+  <h2>訓練紀錄</h2><div class="panel tablewrap"><table><thead><tr><th>使用者</th><th>課程</th><th>分數</th><th>結果</th><th>測驗日期</th><th>下次訓練</th></tr></thead><tbody id="adminTrainingRows"></tbody></table></div>
+ </div>
+ <div id="vendorPanel" hidden>
+  <div class="stats"><div class="panel"><small>公司員工</small><strong id="vendorMemberCount">—</strong></div><div class="panel"><small>訓練完成紀錄</small><strong id="vendorTrainingCount">—</strong></div><div class="panel"><small>待完成訓練</small><strong id="vendorTodoCount">—</strong></div></div>
+  <h2>新增員工帳號</h2><form id="inviteEmployeeForm" class="panel formgrid">
+   <label>員工姓名<input id="empName" required maxlength="80"></label><label>公司 Email<input id="empEmail" type="email" required maxlength="254"></label>
+   <label>員工編號<input id="empNo" maxlength="40"></label><label>聯絡電話<input id="empPhone" maxlength="40"></label>
+   <label>緊急聯絡人<input id="empEmergency" maxlength="80"></label><label>緊急聯絡電話<input id="empEmergencyPhone" maxlength="40"></label>
+   <button class="primary">建立員工並寄送邀請</button><p id="inviteMessage" class="hint full"></p>
+  </form>
+  <h2>公司員工</h2><div class="panel tablewrap"><table><thead><tr><th>姓名</th><th>Email</th><th>員工編號</th><th>狀態</th></tr></thead><tbody id="vendorMembersRows"></tbody></table></div>
+  <h2>公司訓練紀錄</h2><div class="panel tablewrap"><table><thead><tr><th>使用者</th><th>課程</th><th>分數</th><th>結果</th><th>測驗日期</th><th>下次訓練</th></tr></thead><tbody id="vendorTrainingRows"></tbody></table></div>
+ </div>
+ <div id="employeePanel" hidden><div class="course panel"><div class="course-icon">🦺</div><div><small>一般安全教育</small><h2>職場安全衛生基礎</h2><p class="muted">五個單元，建立危害辨識、防護具使用及異常通報觀念。</p></div></div><div class="panel"><h2>課程單元</h2><ol class="units"><li>安全從辨識危害開始</li><li>常見工作場所危害</li><li>個人防護具的使用</li><li>作業前確認與安全溝通</li><li>異常事件與通報</li></ol><p class="hint">課程播放、伺服器端計分與測驗防重考功能將於後續階段啟用。</p></div><div class="panel"><h2>我的訓練紀錄</h2><p id="myTraining">尚無訓練紀錄</p></div></div>
+</section>
+</main><footer>安全教育訓練平台 V2.0 · 第二階段測試版</footer><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js"></script>
+</body></html>

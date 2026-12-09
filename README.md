@@ -1,46 +1,60 @@
-# 安全教育訓練平台 V2.0 — Phase 2 前端整合測試包
+# 安全教育訓練平台 V2.0 — Phase 2 廠商申請與帳號管理
 
-## 目前包含
-- Supabase Auth Email/Password 登入
-- 依 `profiles.role` 顯示三種工作區：`platform_admin`、`vendor_admin`、`vendor_employee`
-- 依 Phase 1 schema 讀取廠商、申請、會員、訓練紀錄
-- 手機優先版介面與 PWA 基本檔案
+## 本階段新增
+- 外部廠商申請表：公司資料、統編及申請管理員資料；Supabase 寄送邀請信，由申請者自行設定密碼。
+- `vendor-apply` Edge Function：伺服器端建立待審廠商、申請者 Auth 帳號及申請紀錄。
+- 平台最高管理員審核：核准或駁回廠商申請。
+- `admin-review-application` Edge Function：驗證呼叫者必須是有效 `platform_admin`，再執行審核。
+- 廠商管理員新增員工：透過 `vendor-invite-employee` 發送 Supabase 邀請信並建立同公司員工資料。
+- 前端只使用 Supabase anon/publishable key；service_role 僅存在 Edge Function secrets。
 
-## 重要：這是整合測試版，不是完整正式上線版
-目前前端刻意沒有開放以下會改變資料或安全權限的功能：
-- 廠商自助申請及公司建立
-- 平台管理員核准廠商／建立廠商管理員
-- 廠商管理員邀請員工
-- CSV 匯出
-- 課程測驗提交與計分
-- Kintone API 同步
+## 重要部署前提
+1. 這是 Phase 2 整合測試包，不能視為已部署或已通過正式安全稽核。
+2. 先保留現有 `supabase-config.js`，不要覆蓋或上傳它；本包不含該檔。
+3. 目前 GitHub Pages 分支是 `v2-phase2-test`，建議先下載/備份該分支現有檔案，再上傳本包前端檔案至該分支根目錄。
+4. Edge Functions 必須部署到同一個 Supabase Project；設定 Supabase secrets：`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`SITE_URL`。service_role key 不可放在 GitHub 或瀏覽器。
+5. Supabase Auth → URL Configuration 請設定 Site URL 為 GitHub Pages 網址，並把該網址加入 Redirect URLs。
+6. Supabase Auth Email 必須可寄送驗證/邀請信。若未設定 SMTP，申請者可能無法收到郵件。
+7. Edge Functions 使用 `verify_jwt = true` 的預設保護。`vendor-apply` 為公開申請入口，部署時需設 `verify_jwt = false`；函數內仍需做輸入驗證與防濫用控管。建議後續加 CAPTCHA、速率限制及申請稽核。
+8. `vendor-apply` 會透過 Supabase Auth 邀請信建立使用者；申請者由邀請連結自行設定密碼。請設定可用的 SMTP 與 Auth Redirect URL。
+9. 正式上線前需加入交易式 RPC/補償流程、Email 通知範本、稽核、備份、資料保留、個資告知與跨租戶測試。
 
-這些功能需要先完成並測試 Supabase Edge Functions／伺服器端驗證。尤其不可讓瀏覽器自行提交分數來決定合格狀態；目前 Phase 1 SQL 的 trigger 只依傳入 score 設定 passed，正式上線前必須以伺服器端答案驗證及計分取代。
+## 部署步驟
 
-## 設定步驟
-1. 將 `supabase-config.example.js` 複製一份並命名為 `supabase-config.js`。
-2. 填入 Supabase Project URL 與 anon/public key（可在 Supabase Project Settings → API 取得）。
-3. **只使用 anon/public key**。絕不可放入 `service_role`、secret key 或 Kintone API Token。
-4. `supabase-config.js` 不應提交到公開 GitHub；請在 GitHub `.gitignore` 加入該檔案，並以安全方式在部署環境設定公開 anon key。
-5. 本版使用 Phase 1 的資料表與欄位：`companies`、`profiles`、`company_applications`、`training_attempts`。
-6. 以已建立的 `allen_tu@muratec.com.tw` 平台管理員帳號登入，確認 `profiles.role=platform_admin`、`status=active`。
+### A. GitHub Pages 前端
+將以下檔案更新到 `SAFTY-TEST` 的 `v2-phase2-test` 分支根目錄：
+- `index.html`
+- `app.js`
+- `styles.css`
+- `manifest.json`
+- `sw.js`
+- `.gitignore`
 
-## GitHub 更新方式（先用新分支測試）
-1. 保留原 `main` 分支作為 V1.x 回復點。
-2. 在 GitHub 建立新分支 `v2-phase2-test`。
-3. 上傳本資料夾內的檔案至 Repository 根目錄；先不要刪除舊版 `main`。
-4. 確認 `supabase-config.js` 沒有被上傳，且 `.gitignore` 已排除它。
-5. GitHub Pages 若要測試此分支，需在 Settings → Pages 選擇該分支；正式主線切換等安全測試通過後再做。
+不要上傳 `supabase-config.example.js` 作為正式設定，也不要覆蓋現有 `supabase-config.js`。確認 `.gitignore` 排除 `supabase-config.js`。
 
-## 測試限制與注意
-- 目前管理員／廠商頁面只讀取 RLS 允許的資料；若查詢失敗，應先檢查 Phase 1 SQL 與 RLS，不要關閉 RLS 來繞過。
-- `vendor_admin` 必須先由可信任的管理流程設定 `company_id`、`role`、`status`；員工帳號亦須由受控流程加入公司並啟用。
-- 由於目前 `company_applications` 與 `companies` 尚無完整安全建立流程，前端不會提供自助申請按鈕。
-- 正式對外開放前需完成 Edge Functions、服務端測驗、審核流程、CSV 權限、Kintone 整合、個資告知、備份、日誌與安全測試。
+### B. Supabase Edge Functions
+在本機安裝 Supabase CLI 並登入/連結目前測試 Project，從此資料夾執行：
+```bash
+supabase link --project-ref YOUR_PROJECT_REF
+supabase secrets set SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY SITE_URL=https://muratecservice-tech.github.io/SAFTY-TEST/
+supabase functions deploy vendor-apply --no-verify-jwt
+supabase functions deploy admin-review-application
+supabase functions deploy vendor-invite-employee
+```
+只在 CLI secrets 設定輸入 service_role key；不要貼到聊天或 GitHub。
 
-## 檔案
-- `index.html`：登入與三種角色工作區
-- `app.js`：Supabase Auth 與資料讀取
-- `styles.css`：響應式樣式
-- `supabase-config.example.js`：設定範本
-- `manifest.json`、`sw.js`：PWA 基本檔案
+### C. 測試順序
+1. 以無痕視窗開啟網站，提交測試廠商申請（使用可收信的測試 Email）。
+2. 確認 Supabase `companies`、`company_applications`、`profiles` 建立一筆 pending 資料。
+3. 以平台最高管理員登入，按「核准」。
+4. 確認 company status=approved、application status=approved、vendor admin profile status=active。
+5. 以廠商管理員登入，新增一位測試員工，確認邀請信送達且 profile company_id 與廠商一致。
+6. 建立第二家測試廠商後，驗證 A 廠商管理員不能讀取/新增/修改 B 廠商資料。
+7. 確認拒絕審核及重複審核的結果。
+
+## 權限與限制
+- 不要為了讓畫面通過而關閉 RLS。
+- 不要把 `service_role` 或任何 secret key 放進 `supabase-config.js`、`app.js`、GitHub。
+- 本階段未包含課程內容播放、服務端測驗計分、CSV 匯出及 Kintone API。
+- 目前資料庫的 `training_attempts` trigger 仍以資料列 score 設定 passed；測驗功能尚未開放，後續需改為伺服器端計分。
+- Edge Function 程式碼需要在 Supabase 測試專案部署及端對端驗證後才可視為可用。
